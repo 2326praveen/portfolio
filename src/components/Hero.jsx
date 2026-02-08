@@ -1,164 +1,149 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, Download, Sparkles } from 'lucide-react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, Download } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { portfolioData } from '../data/portfolio';
+import MagneticButton from './ui/MagneticButton';
+import { useMousePosition } from '../hooks/useMousePosition';
+import { fadeUp, stagger, ease } from '../utils/animations';
 
 const Hero = () => {
-  const floatingAnimation = {
-    y: [0, -20, 0],
-    transition: {
-      duration: 6,
-      repeat: Infinity,
-      ease: "easeInOut"
-    }
-  };
+  const { mousePosition, normalizedPosition } = useMousePosition();
+  const ref = useRef(null);
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.3
-      }
-    }
-  };
+  /* ── Typing effect ── */
+  const fullText = portfolioData.personal.role;
+  const [typed, setTyped] = useState('');
+  useEffect(() => {
+    let i = 0;
+    const id = setInterval(() => {
+      if (i <= fullText.length) { setTyped(fullText.slice(0, i)); i++; }
+      else clearInterval(id);
+    }, 70);
+    return () => clearInterval(id);
+  }, [fullText]);
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: { duration: 0.5 }
-    }
-  };
+  /* ── Scroll parallax ── */
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 600], [0, 140]);
+  const opacity = useTransform(scrollY, [0, 400], [1, 0]);
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-      {/* Animated Background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-500/20 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-accent-purple/20 rounded-full blur-3xl animate-float" style={{ animationDelay: '2s' }} />
-        <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-accent-cyan/20 rounded-full blur-3xl animate-float" style={{ animationDelay: '4s' }} />
+    <section id="home" ref={ref} className="relative min-h-screen flex items-center overflow-hidden">
+      {/* ── Layered ambient atmosphere ── */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Primary mint radial glow — upper-left */}
+        <div className="absolute -top-32 -left-32 w-[650px] h-[650px] rounded-full bg-mint/[0.05] blur-[160px] animate-breathe" />
+        {/* Secondary sage glow — lower-right */}
+        <div className="absolute -bottom-40 -right-24 w-[550px] h-[550px] rounded-full bg-sage/[0.04] blur-[140px] animate-breathe" style={{ animationDelay: '3s' }} />
+        {/* Deep center fog */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-mint/[0.02] blur-[180px]" />
+
+        {/* Vertical light beams */}
+        <motion.div
+          className="absolute top-0 left-[22%] w-px h-full bg-gradient-to-b from-transparent via-mint/15 to-transparent"
+          animate={{ opacity: [0.15, 0.4, 0.15] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="absolute top-0 right-[28%] w-px h-full bg-gradient-to-b from-transparent via-sage/10 to-transparent"
+          animate={{ opacity: [0.3, 0.1, 0.3] }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="absolute top-0 left-[62%] w-px h-full bg-gradient-to-b from-transparent via-mint/8 to-transparent"
+          animate={{ opacity: [0.1, 0.25, 0.1] }}
+          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* Diagonal light streak */}
+        <motion.div
+          className="absolute w-[1px] h-[200vh] bg-gradient-to-b from-transparent via-mint/8 to-transparent origin-top-left"
+          style={{ top: '-20%', left: '8%', rotate: '15deg' }}
+          animate={{ opacity: [0.08, 0.2, 0.08] }}
+          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        {/* Mouse-following glow */}
+        <motion.div
+          className="absolute w-[700px] h-[700px] rounded-full bg-mint/[0.04] blur-[180px]"
+          animate={{ x: mousePosition.x - 350, y: mousePosition.y - 350 }}
+          transition={{ type: 'spring', stiffness: 18, damping: 25 }}
+        />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="text-center"
-        >
-          {/* Floating Badge */}
+      {/* ── Content ── */}
+      <motion.div className="section-container relative z-10 py-28" style={{ y, opacity }}>
+        <motion.div variants={stagger} initial="hidden" animate="visible" className="max-w-4xl space-y-10">
+          {/* Status badge */}
           <motion.div
-            variants={itemVariants}
-            className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full mb-8"
+            variants={fadeUp}
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass text-xs text-steel tracking-wide uppercase"
           >
-            <Sparkles size={16} className="text-primary-400" />
-            <span className="text-sm text-gray-300">Available for opportunities</span>
+            <motion.span
+              className="dot-mint"
+              animate={{ opacity: [0.4, 1, 0.4], scale: [1, 1.3, 1] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+            Available for opportunities
           </motion.div>
 
-          {/* Name with Gradient */}
-          <motion.h1
-            variants={itemVariants}
-            className="text-5xl sm:text-6xl lg:text-8xl font-display font-bold mb-6"
-          >
-            <span className="block text-white mb-2">Hi, I'm</span>
-            <span className="block gradient-text animate-gradient">
+          {/* Name — 3D perspective on hover */}
+          <motion.div variants={fadeUp} className="relative">
+            <div className="absolute -inset-10 bg-gradient-to-r from-mint/[0.06] via-sage/[0.04] to-transparent blur-3xl rounded-3xl opacity-60" />
+            <h1
+              className="relative text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-display font-bold tracking-tight leading-[0.95] gradient-text-hero"
+              style={{
+                transform:
+                  typeof window !== 'undefined' && window.innerWidth > 768
+                    ? `perspective(1200px) rotateX(${normalizedPosition.y * 0.5}deg) rotateY(${normalizedPosition.x * 0.5}deg)`
+                    : 'none',
+              }}
+            >
               {portfolioData.personal.name}
-            </span>
-          </motion.h1>
+            </h1>
+          </motion.div>
 
-          {/* Role */}
-          <motion.p
-            variants={itemVariants}
-            className="text-xl sm:text-2xl lg:text-3xl text-gray-300 mb-4 font-medium"
-          >
-            {portfolioData.personal.role}
-          </motion.p>
+          {/* Role — typed with mint cursor */}
+          <motion.div variants={fadeUp} className="min-h-[2.2rem]">
+            <span className="text-xl sm:text-2xl md:text-3xl font-light tracking-wide gradient-text-accent">
+              {typed}
+              {typed !== fullText && (
+                <motion.span
+                  animate={{ opacity: [1, 0] }}
+                  transition={{ duration: 0.7, repeat: Infinity }}
+                  className="inline-block w-[3px] h-[1.1em] bg-mint ml-1 align-middle rounded-full"
+                  style={{ boxShadow: '0 0 8px rgba(0,255,136,0.6)' }}
+                />
+              )}
+            </span>
+          </motion.div>
 
           {/* Tagline */}
           <motion.p
-            variants={itemVariants}
-            className="text-lg sm:text-xl text-gray-400 mb-12 max-w-2xl mx-auto"
+            variants={fadeUp}
+            className="text-lg sm:text-xl text-steel max-w-xl leading-relaxed"
           >
             {portfolioData.personal.tagline}
           </motion.p>
 
-          {/* CTA Buttons */}
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-          >
-            <motion.a
-              href="#projects"
-              className="group relative px-8 py-4 rounded-full bg-gradient-to-r from-primary-500 to-accent-purple text-white font-semibold overflow-hidden"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                View My Work
-                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-accent-purple to-accent-cyan opacity-0 group-hover:opacity-100 transition-opacity" />
-            </motion.a>
-
-            <motion.a
-              href={portfolioData.personal.resume}
-              download
-              className="px-8 py-4 rounded-full glass glass-hover font-semibold flex items-center gap-2"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Download size={20} />
-              Download Resume
-            </motion.a>
+          {/* CTAs */}
+          <motion.div variants={fadeUp} className="flex flex-wrap gap-4 pt-4">
+            <MagneticButton href="#projects" variant="primary">
+              View Work <ArrowRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+            </MagneticButton>
+            <MagneticButton href={portfolioData.personal.resume} variant="secondary" download>
+              <Download size={16} /> Resume
+            </MagneticButton>
           </motion.div>
 
-          {/* Scroll Indicator */}
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="absolute bottom-10 left-1/2 transform -translate-x-1/2"
-          >
-            <div className="w-6 h-10 rounded-full border-2 border-gray-400 flex items-start justify-center p-2">
-              <motion.div
-                animate={{ y: [0, 12, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-1 h-2 bg-primary-400 rounded-full"
-              />
-            </div>
+          {/* Scroll indicator */}
+          <motion.div variants={fadeUp} className="pt-16 flex flex-col items-start gap-2">
+            <motion.div animate={{ y: [0, 10, 0] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}>
+              <span className="text-[10px] uppercase tracking-[0.2em] text-steel-muted">Scroll</span>
+              <div className="mt-2 w-px h-10 bg-gradient-to-b from-mint/40 to-transparent" />
+            </motion.div>
           </motion.div>
         </motion.div>
-      </div>
-
-      {/* Floating Elements */}
-      <motion.div
-        animate={floatingAnimation}
-        className="absolute top-1/4 right-10 hidden lg:block"
-      >
-        <div className="glass p-4 rounded-2xl">
-          <div className="text-4xl">💻</div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        animate={floatingAnimation}
-        style={{ animationDelay: '1s' }}
-        className="absolute bottom-1/4 left-10 hidden lg:block"
-      >
-        <div className="glass p-4 rounded-2xl">
-          <div className="text-4xl">🚀</div>
-        </div>
-      </motion.div>
-
-      <motion.div
-        animate={floatingAnimation}
-        style={{ animationDelay: '2s' }}
-        className="absolute top-1/3 left-1/4 hidden lg:block"
-      >
-        <div className="glass p-4 rounded-2xl">
-          <div className="text-4xl">⚡</div>
-        </div>
       </motion.div>
     </section>
   );

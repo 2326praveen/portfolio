@@ -1,113 +1,102 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { ExternalLink, Github, Folder, Star } from 'lucide-react';
+import { ExternalLink, Github, X } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
+import SectionHeading from './ui/SectionHeading';
+import { fadeUp, stagger } from '../utils/animations';
 
 const Projects = () => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [filter, setFilter] = useState('all');
-
-  const filteredProjects = filter === 'all' 
-    ? portfolioData.projects 
-    : portfolioData.projects.filter(p => p.featured);
+  const inView = useInView(ref, { once: true, margin: '-80px' });
+  const [activeProject, setActiveProject] = useState(null);
+  const featured = portfolioData.projects.filter((p) => p.featured);
 
   return (
-    <section id="projects" className="py-20 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-cyan/10 rounded-full blur-3xl" />
+    <section id="projects" className="section-padding relative overflow-hidden">
+      {/* Ambient glow */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-1/3 right-0 w-[400px] h-[400px] rounded-full bg-mint/[0.025] blur-[130px] animate-breathe" />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="section-container relative z-10" ref={ref}>
+        <SectionHeading
+          title="Work"
+          subtitle="Selected projects demonstrating technical depth and problem-solving"
+        />
+
         <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
+          variants={stagger}
+          initial="hidden"
+          animate={inView ? 'visible' : 'hidden'}
+          className="space-y-24"
         >
-          {/* Header */}
-          <div className="text-center mb-12">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : {}}
-              className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full mb-4"
-            >
-              <Folder size={16} className="text-primary-400" />
-              <span className="text-sm text-gray-300">My work</span>
-            </motion.div>
-            <h2 className="text-4xl md:text-5xl font-display font-bold gradient-text mb-4">
-              Featured Projects
-            </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto mb-8">
-              A collection of projects I've built with passion and dedication
-            </p>
+          {featured.map((project, i) => (
+            <motion.article key={project.id} variants={fadeUp} custom={i}>
+              <div className={`grid md:grid-cols-2 gap-10 items-start ${i % 2 === 1 ? 'md:[direction:rtl] md:[&>*]:![direction:ltr]' : ''}`}>
+                {/* Image card with premium 3D tilt */}
+                <motion.div
+                  whileHover={{ scale: 1.02, rotateY: 2, rotateX: -1 }}
+                  transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+                  className="rounded-2xl overflow-hidden glass-card cursor-pointer group"
+                  style={{ perspective: '800px' }}
+                  onClick={() => setActiveProject(project)}
+                >
+                  <div className="aspect-video overflow-hidden">
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+                  {/* Bottom mint glow edge */}
+                  <div className="h-px bg-gradient-to-r from-transparent via-mint/40 to-transparent" />
+                </motion.div>
 
-            {/* Filter Buttons */}
-            <div className="flex justify-center gap-4">
-              <button
-                onClick={() => setFilter('all')}
-                className={`px-6 py-2 rounded-full font-medium transition-all ${
-                  filter === 'all'
-                    ? 'bg-gradient-to-r from-primary-500 to-accent-purple text-white'
-                    : 'glass text-gray-400 hover:text-white'
-                }`}
-              >
-                All Projects
-              </button>
-              <button
-                onClick={() => setFilter('featured')}
-                className={`px-6 py-2 rounded-full font-medium transition-all flex items-center gap-2 ${
-                  filter === 'featured'
-                    ? 'bg-gradient-to-r from-primary-500 to-accent-purple text-white'
-                    : 'glass text-gray-400 hover:text-white'
-                }`}
-              >
-                <Star size={16} />
-                Featured Only
-              </button>
-            </div>
-          </div>
+                {/* Details */}
+                <div className="space-y-5">
+                  <h3 className="text-2xl md:text-3xl font-semibold text-white">{project.title}</h3>
+                  <p className="text-steel leading-relaxed">{project.description}</p>
 
-          {/* Projects Grid */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 50 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="glass rounded-2xl overflow-hidden group hover:bg-white/10 transition-all"
-                whileHover={{ y: -5 }}
-              >
-                {/* Project Image */}
-                <div className="relative overflow-hidden aspect-video">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/50 to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
-                  
-                  {/* Featured Badge */}
-                  {project.featured && (
-                    <div className="absolute top-4 right-4 glass px-3 py-1 rounded-full flex items-center gap-1">
-                      <Star size={14} className="text-yellow-400" fill="currentColor" />
-                      <span className="text-xs text-white">Featured</span>
+                  <div className="space-y-3 text-sm">
+                    <div>
+                      <span className="text-steel-muted uppercase tracking-wider text-xs">Challenge</span>
+                      <p className="text-steel mt-1">{project.problem}</p>
                     </div>
-                  )}
+                    <div>
+                      <span className="text-steel-muted uppercase tracking-wider text-xs">Approach</span>
+                      <p className="text-steel mt-1">{project.solution}</p>
+                    </div>
+                    {project.impact && (
+                      <div>
+                        <span className="text-steel-muted uppercase tracking-wider text-xs">Result</span>
+                        <p className="text-mint mt-1 font-medium">{project.impact}</p>
+                      </div>
+                    )}
+                  </div>
 
-                  {/* Links Overlay */}
-                  <div className="absolute inset-0 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {/* Tech tags */}
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    {project.tech.map((t) => (
+                      <span
+                        key={t}
+                        className="px-3 py-1 rounded-full text-xs glass text-steel hover:text-white hover:border-mint/20 transition-colors"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Links */}
+                  <div className="flex gap-4 pt-2">
                     {project.github && (
                       <a
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-3 bg-white/10 backdrop-blur-sm rounded-full hover:bg-white/20 transition-all"
-                        aria-label="View source code"
+                        className="inline-flex items-center gap-1.5 text-sm text-steel-dark hover:text-mint transition-colors"
                       >
-                        <Github size={20} />
+                        <Github size={15} /> Code
                       </a>
                     )}
                     {project.demo && (
@@ -115,46 +104,65 @@ const Projects = () => {
                         href={project.demo}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-3 bg-white/10 backdrop-blur-sm rounded-full hover:bg-white/20 transition-all"
-                        aria-label="View live demo"
+                        className="inline-flex items-center gap-1.5 text-sm text-steel-dark hover:text-sage transition-colors"
                       >
-                        <ExternalLink size={20} />
+                        <ExternalLink size={15} /> Live Demo
                       </a>
                     )}
                   </div>
                 </div>
-
-                {/* Project Info */}
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-primary-400 transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-gray-400 text-sm mb-4 line-clamp-2">
-                    {project.description}
-                  </p>
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-3 py-1 bg-white/5 rounded-full text-xs text-gray-300 border border-white/10"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {project.tags.length > 3 && (
-                      <span className="px-3 py-1 bg-white/5 rounded-full text-xs text-gray-400">
-                        +{project.tags.length - 3}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+              </div>
+            </motion.article>
+          ))}
         </motion.div>
+
+
       </div>
+
+      {/* ── Fullscreen project modal ── */}
+      {activeProject && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-void/85 backdrop-blur-lg"
+          onClick={() => setActiveProject(null)}
+        >
+          <motion.div
+            initial={{ scale: 0.92, opacity: 0, filter: 'blur(8px)' }}
+            animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
+            transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+            className="glass-strong rounded-3xl max-w-3xl w-full overflow-hidden border-mint/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative">
+              <img
+                src={activeProject.image}
+                alt={activeProject.title}
+                className="w-full aspect-video object-cover"
+              />
+              <button
+                onClick={() => setActiveProject(null)}
+                className="absolute top-4 right-4 p-2 rounded-full glass text-white hover:bg-mint/10 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-8 space-y-4">
+              <h3 className="text-2xl font-bold text-white">{activeProject.title}</h3>
+              <p className="text-steel">{activeProject.solution}</p>
+              {activeProject.impact && (
+                <p className="text-mint font-medium">{activeProject.impact}</p>
+              )}
+              <div className="flex flex-wrap gap-2 pt-2">
+                {activeProject.tech.map((t) => (
+                  <span key={t} className="px-3 py-1 rounded-full text-xs glass text-steel">{t}</span>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
     </section>
   );
 };

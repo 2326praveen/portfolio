@@ -2,125 +2,86 @@ import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Briefcase, GraduationCap } from 'lucide-react';
 import { portfolioData } from '../data/portfolio';
+import SectionHeading from './ui/SectionHeading';
 
 const Experience = () => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const inView = useInView(ref, { once: true, margin: '-40px' });
 
-  const allItems = [
-    ...portfolioData.experience.map(item => ({ ...item, type: 'experience' })),
-    ...portfolioData.education.map(item => ({ ...item, type: 'education' }))
-  ].sort((a, b) => {
-    // Simple sort by period (most recent first)
-    return b.id - a.id;
-  });
+  const items = [
+    ...portfolioData.experience.map((e) => ({ ...e, type: 'experience' })),
+    ...portfolioData.education.map((e) => ({ ...e, type: 'education' })),
+  ];
 
   return (
-    <section id="experience" className="py-20 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 right-0 w-96 h-96 bg-accent-purple/10 rounded-full blur-3xl" />
+    <section id="experience" className="section-padding relative overflow-hidden">
+      {/* Ambient */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-1/4 right-0 w-[400px] h-[400px] rounded-full bg-mint/[0.03] blur-[130px] animate-breathe" />
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          {/* Header */}
-          <div className="text-center mb-16">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : {}}
-              className="inline-flex items-center gap-2 glass px-4 py-2 rounded-full mb-4"
-            >
-              <Briefcase size={16} className="text-primary-400" />
-              <span className="text-sm text-gray-300">My journey</span>
-            </motion.div>
-            <h2 className="text-4xl md:text-5xl font-display font-bold gradient-text mb-4">
-              Experience & Education
-            </h2>
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              My professional experience and academic background
-            </p>
-          </div>
+      <div className="section-container relative z-10" ref={ref}>
+        <SectionHeading title="Experience & Education" subtitle="My professional and academic journey" />
 
-          {/* Timeline */}
-          <div className="relative">
-            {/* Timeline Line */}
-            <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary-500 via-accent-purple to-accent-cyan" />
+        <div className="relative max-w-4xl">
+          {/* ── Glowing mint timeline beam ── */}
+          <div className="absolute left-7 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-mint via-sage to-transparent opacity-25" />
 
-            {/* Timeline Items */}
-            <div className="space-y-12">
-              {allItems.map((item, index) => (
+          <div className="space-y-10">
+            {items.map((item, i) => {
+              const isLeft = i % 2 === 0;
+              return (
                 <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-                  animate={isInView ? { opacity: 1, x: 0 } : {}}
-                  transition={{ duration: 0.6, delay: index * 0.2 }}
-                  className={`relative flex items-center ${
-                    index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
-                  } flex-row`}
+                  key={`${item.type}-${item.id}`}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={inView ? { opacity: 1, y: 0 } : {}}
+                  transition={{ duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                  className={`relative flex items-start ${isLeft ? 'md:flex-row' : 'md:flex-row-reverse'}`}
                 >
-                  {/* Icon */}
-                  <div className="absolute left-8 md:left-1/2 transform md:-translate-x-1/2 z-10">
-                    <div className="w-16 h-16 rounded-full glass flex items-center justify-center border-4 border-gray-950">
+                  {/* Pulsing timeline node */}
+                  <div className="absolute left-7 md:left-1/2 -translate-x-1/2 z-10">
+                    <motion.div
+                      animate={{ boxShadow: ['0 0 0 0 rgba(0,255,136,0.35)', '0 0 16px 6px rgba(0,255,136,0.12)', '0 0 0 0 rgba(0,255,136,0.35)'] }}
+                      transition={{ duration: 3, repeat: Infinity }}
+                      className="w-12 h-12 rounded-full bg-void-200 border border-mint/25 flex items-center justify-center"
+                    >
                       {item.type === 'experience' ? (
-                        <Briefcase className="text-primary-400" size={24} />
+                        <Briefcase size={18} className="text-mint" />
                       ) : (
-                        <GraduationCap className="text-accent-purple" size={24} />
+                        <GraduationCap size={18} className="text-sage" />
                       )}
-                    </div>
+                    </motion.div>
                   </div>
 
-                  {/* Content Card */}
-                  <div className={`w-full md:w-[calc(50%-4rem)] ${
-                    index % 2 === 0 ? 'md:pr-16' : 'md:pl-16'
-                  } pl-24`}>
-                    <div className="glass p-6 rounded-2xl hover:bg-white/10 transition-all group">
-                      {/* Period Badge */}
-                      <div className="inline-block px-4 py-1 bg-primary-500/20 rounded-full mb-3">
-                        <span className="text-sm text-primary-400 font-medium">
-                          {item.period}
-                        </span>
-                      </div>
+                  {/* Card */}
+                  <div className={`w-full md:w-[calc(50%-3rem)] ${isLeft ? 'md:pr-12' : 'md:pl-12'} pl-20`}>
+                    <div className={`glass-card rounded-2xl ${item.type === 'education' ? 'p-7' : 'p-6'}`}>
+                      <span className={`inline-block text-mint bg-mint/10 rounded-full mb-3 ${item.type === 'education' ? 'text-sm px-4 py-1.5' : 'text-xs px-3 py-1'}`}>
+                        {item.period}
+                      </span>
+                      <h3 className={`font-semibold text-white leading-snug ${item.type === 'education' ? 'text-xl mb-1' : 'text-lg'}`}>{item.title}</h3>
+                      <p className={`text-sage font-medium ${item.type === 'education' ? 'text-base' : 'text-sm'}`}>{item.company || item.institution}</p>
+                      <p className={`text-steel-muted mb-3 ${item.type === 'education' ? 'text-sm' : 'text-xs'}`}>{item.location}</p>
 
-                      {/* Title & Company */}
-                      <h3 className="text-xl font-bold text-white mb-1 group-hover:text-primary-400 transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-accent-purple font-semibold mb-2">
-                        {item.company || item.institution}
-                      </p>
-                      <p className="text-gray-400 text-sm mb-4">
-                        {item.location}
-                      </p>
-
-                      {/* GPA/Degree for education */}
                       {item.type === 'education' && item.gpa && (
-                        <p className="text-primary-400 font-semibold mb-3">
-                          {item.degree} • GPA: {item.gpa}
-                        </p>
+                        <p className="text-mint text-base font-medium mb-3">{item.degree} &middot; {item.gpa}</p>
                       )}
 
-                      {/* Description */}
-                      <ul className="space-y-2">
-                        {item.description.map((desc, i) => (
-                          <li key={i} className="text-gray-400 text-sm flex items-start gap-2">
-                            <span className="text-primary-400 mt-1.5 flex-shrink-0">•</span>
-                            <span>{desc}</span>
+                      <ul className={`${item.type === 'education' ? 'space-y-2' : 'space-y-1.5'}`}>
+                        {item.description.map((d, di) => (
+                          <li key={di} className={`text-steel flex items-start gap-2 ${item.type === 'education' ? 'text-base' : 'text-sm'}`}>
+                            <span className="text-mint mt-1.5 shrink-0">&#8226;</span>
+                            <span>{d}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                   </div>
                 </motion.div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
