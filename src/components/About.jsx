@@ -33,7 +33,7 @@ const About = () => {
               <div className="absolute inset-0 rounded-full p-[2px] bg-gradient-to-br from-mint via-sage to-mint/60 shadow-glow-mint">
                 <div className="w-full h-full rounded-full bg-void-100 p-1.5">
                   <img
-                    src="/profile.jpg"
+                    src="/profile1.jpg"
                     alt={portfolioData.personal.name}
                     className="w-full h-full rounded-full object-cover"
                   />

@@ -9,7 +9,7 @@ export const portfolioData = {
     location: "India",
     bio: "Passionate Computer Science student specializing in AI & Data Science. I love building innovative web applications, exploring cloud technologies, and working on cutting-edge AI projects. Always eager to learn, collaborate, and contribute to impactful solutions.",
     resume: "/resume.pdf",
-    image: "/profile.jpg",
+    image: "/profile1.jpg",
   },
 
   // Social Links
